@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { salvarOuEnfileirar, pendentes } from '../lib/fila'
+
+type Viatura = { id: number; prefixo: string; tipo: 'basica' | 'uti'; km_atual: number }
+type Item = { descricao: string; tipo: string }
+
+export default function Checklist() {
+  const [viaturas, setViaturas] = useState<Viatura[]>([])
+  const [modelos, setModelos] = useState<Item[]>([])
+  const [vid, setVid] = useState<number>()
+  const [turno, setTurno] = useState<'dia' | 'noite'>('dia')
+  const [km, setKm] = useState<number | ''>('')
+  const [obs, setObs] = useState('')
+  const [falta, setFalta] = useState<Record<string, boolean>>({})
+  const [msg, setMsg] = useState('')
+
+  useEffect(() => {
+    supabase.from('viaturas').select('id,prefixo,tipo,km_atual').eq('status', 'operando').order('prefixo')
+      .then(({ data }) => { setViaturas(data ?? []); if (data?.[0]) setVid(data[0].id) })
+    supabase.from('checklist_modelo_itens').select('descricao,tipo').eq('ativo', true).order('ordem')
+      .then(({ data }) => setModelos(data ?? []))
+  }, [])
+
+  const v = viaturas.find(x => x.id === vid)
+  const itens = modelos.filter(m => m.tipo === v?.tipo).map(m => m.descricao)
+
+  async function enviar() {
+    if (!v) return
+    const r = await salvarOuEnfileirar({
+      viatura_id: v.id, turno, km: km === '' ? null : km, observacoes: obs, feito_em: new Date().toISOString(),
+      respostas: itens.map(i => ({ item: i, ok: !falta[i] })),
+    })
+    setMsg(r === 'enviado' ? 'Checklist enviado.' : `Sem internet: checklist guardado no aparelho (${pendentes()} na fila).`)
+    setFalta({}); setObs('')
+  }
+
+  return (
+    <div className="box">
+      <h2>Checklist do turno</h2>
+      <div className="row">
+        <select value={vid} onChange={e => setVid(+e.target.value)}>{viaturas.map(x => <option key={x.id} value={x.id}>{x.prefixo}</option>)}</select>
+        <select value={turno} onChange={e => setTurno(e.target.value as 'dia' | 'noite')}><option value="dia">Dia</option><option value="noite">Noite</option></select>
+        <input type="number" placeholder={`Km (último: ${v?.km_atual ?? '-'})`} value={km} onChange={e => setKm(e.target.value ? +e.target.value : '')} />
+      </div>
+      {itens.map(i => (
+        <label key={i} className="item"><input type="checkbox" checked={!falta[i]} onChange={e => setFalta({ ...falta, [i]: !e.target.checked })} /> {i}</label>
+      ))}
+      <textarea placeholder="Observações" value={obs} onChange={e => setObs(e.target.value)} />
+      <p className="nota">Desmarque o que estiver faltando. Depois de enviado, o checklist não pode ser alterado.</p>
+      <button className="p" onClick={enviar}>Enviar checklist</button>
+      {msg && <p>{msg}</p>}
+    </div>
+  )
+}
