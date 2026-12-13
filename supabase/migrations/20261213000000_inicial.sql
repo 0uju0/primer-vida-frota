@@ -149,7 +149,7 @@ create or replace function eh_gestor() returns boolean language sql stable secur
 $$;
 
 -- checklist imutável
-create or replace function bloquear_alteracao() returns trigger language plpgsql as $$
+create or replace function bloquear_alteracao() returns trigger language plpgsql set search_path = public as $$
 begin raise exception 'Registro de auditoria não pode ser alterado ou apagado'; end $$;
 create trigger checklists_imutavel before update or delete on checklists for each row execute function bloquear_alteracao();
 create trigger respostas_imutavel before update on checklist_respostas for each row execute function bloquear_alteracao();
