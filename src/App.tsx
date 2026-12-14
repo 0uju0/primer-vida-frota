@@ -5,14 +5,20 @@ import { supabase, configurado } from './lib/supabase'
 import { sincronizar } from './lib/fila'
 import Login from './pages/Login'
 import Checklist from './pages/Checklist'
-import EmBreve from './pages/EmBreve'
 import Frota from './pages/Frota'
 import Inventario from './pages/Inventario'
 import Manutencao from './pages/Manutencao'
 import Painel from './pages/Painel'
+import Avaria from './pages/Avaria'
+import Historico from './pages/Historico'
+import Abastecimento from './pages/Abastecimento'
+import Rotas from './pages/Rotas'
+import Alertas from './pages/Alertas'
+import Relatorio from './pages/Relatorio'
+import Usuarios from './pages/Usuarios'
 
-const GESTOR = ['Painel', 'Frota', 'Checklist', 'Inventário', 'Manutenção', 'Abastecimento', 'Rotas', 'Alertas', 'Relatório']
-const MOTORISTA = ['Checklist', 'Avaria', 'Meu histórico']
+const GESTOR = ['Painel', 'Frota', 'Checklist', 'Histórico', 'Inventário', 'Manutenção', 'Abastecimento', 'Rotas', 'Alertas', 'Relatório', 'Usuários']
+const MOTORISTA = ['Checklist', 'Avaria', 'Abastecimento', 'Meu histórico']
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-')
 
 function Shell() {
@@ -33,13 +39,20 @@ function Shell() {
       <main>
         <Routes>
           <Route path="/checklist" element={<Checklist />} />
+          <Route path="/avaria" element={<Avaria />} />
+          <Route path="/abastecimento" element={<Abastecimento />} />
+          <Route path="/meu-historico" element={<Historico />} />
           {perfil.perfil === 'gestor' && <>
             <Route path="/painel" element={<Painel />} />
             <Route path="/frota" element={<Frota />} />
+            <Route path="/historico" element={<Historico gestor />} />
             <Route path="/inventario" element={<Inventario />} />
             <Route path="/manutencao" element={<Manutencao />} />
+            <Route path="/rotas" element={<Rotas />} />
+            <Route path="/alertas" element={<Alertas />} />
+            <Route path="/relatorio" element={<Relatorio />} />
+            <Route path="/usuarios" element={<Usuarios />} />
           </>}
-          {abas.filter(a => !['Checklist', 'Painel', 'Frota', 'Inventário', 'Manutenção'].includes(a)).map(a => <Route key={a} path={'/' + slug(a)} element={<EmBreve titulo={a} />} />)}
           <Route path="*" element={<Navigate to={'/' + slug(abas[0])} />} />
         </Routes>
       </main>

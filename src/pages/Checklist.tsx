@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { salvarOuEnfileirar, pendentes } from '../lib/fila'
+import { enviarFoto } from '../lib/dados'
 
 type Viatura = { id: number; prefixo: string; tipo: 'basica' | 'uti'; km_atual: number }
 type Item = { descricao: string; tipo: string }
@@ -14,6 +15,7 @@ export default function Checklist() {
   const [obs, setObs] = useState('')
   const [falta, setFalta] = useState<Record<string, boolean>>({})
   const [msg, setMsg] = useState('')
+  const [fotos, setFotos] = useState<Record<string, File>>({})
 
   useEffect(() => {
     supabase.from('viaturas').select('id,prefixo,tipo,km_atual').eq('status', 'operando').order('prefixo')
@@ -29,10 +31,10 @@ export default function Checklist() {
     if (!v) return
     const r = await salvarOuEnfileirar({
       viatura_id: v.id, turno, km: km === '' ? null : km, observacoes: obs, feito_em: new Date().toISOString(),
-      respostas: itens.map(i => ({ item: i, ok: !falta[i] })),
+      respostas: await Promise.all(itens.map(async i => ({ item: i, ok: !falta[i], foto_path: fotos[i] && navigator.onLine ? await enviarFoto(fotos[i]) : null }))),
     })
     setMsg(r === 'enviado' ? 'Checklist enviado.' : `Sem internet: checklist guardado no aparelho (${pendentes()} na fila).`)
-    setFalta({}); setObs('')
+    setFalta({}); setObs(''); setFotos({})
   }
 
   return (
@@ -44,10 +46,11 @@ export default function Checklist() {
         <input type="number" placeholder={`Km (último: ${v?.km_atual ?? '-'})`} value={km} onChange={e => setKm(e.target.value ? +e.target.value : '')} />
       </div>
       {itens.map(i => (
-        <label key={i} className="item"><input type="checkbox" checked={!falta[i]} onChange={e => setFalta({ ...falta, [i]: !e.target.checked })} /> {i}</label>
+        <label key={i} className="item"><input type="checkbox" checked={!falta[i]} onChange={e => setFalta({ ...falta, [i]: !e.target.checked })} /> {i}
+          <input type="file" accept="image/*" capture="environment" style={{ marginLeft: 'auto', maxWidth: 190 }} onChange={e => { const f = e.target.files?.[0]; if (f) setFotos({ ...fotos, [i]: f }) }} /></label>
       ))}
       <textarea placeholder="Observações" value={obs} onChange={e => setObs(e.target.value)} />
-      <p className="nota">Desmarque o que estiver faltando. Depois de enviado, o checklist não pode ser alterado.</p>
+      <p className="nota">Desmarque o que estiver faltando. Depois de enviado, o checklist não pode ser alterado. Sem internet, o checklist é guardado sem as fotos.</p>
       <button className="p" onClick={enviar}>Enviar checklist</button>
       {msg && <p>{msg}</p>}
     </div>

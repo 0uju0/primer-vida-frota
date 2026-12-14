@@ -7,7 +7,7 @@ export type ChecklistPendente = {
   km: number | null
   observacoes: string
   feito_em: string
-  respostas: { item: string; ok: boolean }[]
+  respostas: { item: string; ok: boolean; foto_path?: string | null }[]
 }
 const CHAVE = 'pv_fila_checklists'
 const ler = (): ChecklistPendente[] => JSON.parse(localStorage.getItem(CHAVE) || '[]')
