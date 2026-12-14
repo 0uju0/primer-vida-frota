@@ -17,8 +17,9 @@ import Rotas from './pages/Rotas'
 import Alertas from './pages/Alertas'
 import Relatorio from './pages/Relatorio'
 import Usuarios from './pages/Usuarios'
+import ItensChecklist from './pages/ItensChecklist'
 
-const GESTOR = ['Painel', 'Frota', 'Checklist', 'Histórico', 'Inventário', 'Manutenção', 'Abastecimento', 'Rotas', 'Alertas', 'Relatório', 'Usuários']
+const GESTOR = ['Painel', 'Frota', 'Checklist', 'Itens do checklist', 'Histórico', 'Inventário', 'Manutenção', 'Abastecimento', 'Rotas', 'Alertas', 'Relatório', 'Usuários']
 const MOTORISTA = ['Checklist', 'Avaria', 'Abastecimento', 'Meu histórico']
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-')
 
@@ -55,6 +56,7 @@ function Shell() {
             <Route path="/alertas" element={<Alertas />} />
             <Route path="/relatorio" element={<Relatorio />} />
             <Route path="/usuarios" element={<Usuarios />} />
+            <Route path="/itens-do-checklist" element={<ItensChecklist />} />
           </>}
           <Route path="*" element={<Navigate to={'/' + slug(abas[0])} />} />
         </Routes>
