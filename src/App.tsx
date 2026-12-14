@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
-import { supabase, configurado } from './lib/supabase'
+import { supabase, configurado, veioDeLinkDeSenha } from './lib/supabase'
+import DefinirSenha from './pages/DefinirSenha'
 import { sincronizar } from './lib/fila'
 import Login from './pages/Login'
 import Checklist from './pages/Checklist'
@@ -23,10 +24,12 @@ const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 function Shell() {
   const { sessao, perfil, carregando } = useAuth()
+  const [pedirSenha, setPedirSenha] = useState(veioDeLinkDeSenha)
   useEffect(() => { const f = () => { sincronizar() }; window.addEventListener('online', f); f(); return () => window.removeEventListener('online', f) }, [])
   if (!configurado) return <div className="box">Configure o arquivo .env com os dados do Supabase (veja .env.example).</div>
   if (carregando) return <p>Carregando…</p>
   if (!sessao) return <Login />
+  if (pedirSenha) return <DefinirSenha aoConcluir={() => { setPedirSenha(false); location.hash = '' }} />
   if (!perfil) return <div className="box">Seu usuário ainda não tem perfil. Peça ao gestor para cadastrar.</div>
   const abas = perfil.perfil === 'gestor' ? GESTOR : MOTORISTA
   return (

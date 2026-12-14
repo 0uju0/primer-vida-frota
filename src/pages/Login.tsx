@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 export default function Login() {
-  const [email, setEmail] = useState(''), [senha, setSenha] = useState(''), [erro, setErro] = useState('')
+  const [email, setEmail] = useState(''), [senha, setSenha] = useState(''), [erro, setErro] = useState(''), [aviso, setAviso] = useState('')
   async function entrar(e: React.FormEvent) {
     e.preventDefault(); setErro('')
     const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
@@ -15,6 +15,8 @@ export default function Login() {
       <input type="password" placeholder="Senha" value={senha} onChange={e => setSenha(e.target.value)} required />
       {erro && <p className="erro">{erro}</p>}
       <button className="p">Entrar</button>
+      <a href="#" onClick={async e => { e.preventDefault(); if (!email) return setErro('Digite seu e-mail acima primeiro.'); await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin }); setErro(''); setAviso('Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.') }}>Esqueci minha senha</a>
+      {aviso && <p className="nota">{aviso}</p>}
     </form>
   )
 }
