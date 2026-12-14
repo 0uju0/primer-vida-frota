@@ -6,6 +6,10 @@ import { sincronizar } from './lib/fila'
 import Login from './pages/Login'
 import Checklist from './pages/Checklist'
 import EmBreve from './pages/EmBreve'
+import Frota from './pages/Frota'
+import Inventario from './pages/Inventario'
+import Manutencao from './pages/Manutencao'
+import Painel from './pages/Painel'
 
 const GESTOR = ['Painel', 'Frota', 'Checklist', 'Inventário', 'Manutenção', 'Abastecimento', 'Rotas', 'Alertas', 'Relatório']
 const MOTORISTA = ['Checklist', 'Avaria', 'Meu histórico']
@@ -29,7 +33,13 @@ function Shell() {
       <main>
         <Routes>
           <Route path="/checklist" element={<Checklist />} />
-          {abas.filter(a => a !== 'Checklist').map(a => <Route key={a} path={'/' + slug(a)} element={<EmBreve titulo={a} />} />)}
+          {perfil.perfil === 'gestor' && <>
+            <Route path="/painel" element={<Painel />} />
+            <Route path="/frota" element={<Frota />} />
+            <Route path="/inventario" element={<Inventario />} />
+            <Route path="/manutencao" element={<Manutencao />} />
+          </>}
+          {abas.filter(a => !['Checklist', 'Painel', 'Frota', 'Inventário', 'Manutenção'].includes(a)).map(a => <Route key={a} path={'/' + slug(a)} element={<EmBreve titulo={a} />} />)}
           <Route path="*" element={<Navigate to={'/' + slug(abas[0])} />} />
         </Routes>
       </main>
