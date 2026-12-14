@@ -4,14 +4,14 @@ import { admin, cors, exigirGestor, json } from '../_shared/comum.ts'
 // Chamada pelo botão da tela de Alertas (gestor logado) ou pelo agendamento diário (cabeçalho x-cron-secret).
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
-  const cron = Deno.env.get('CRON_SECRET')
-  const viaCron = cron && req.headers.get('x-cron-secret') === cron
+  const db = admin()
+  const segredo = req.headers.get('x-cron-secret')
+  const viaCron = segredo ? (await db.rpc('confere_cron', { segredo })).data === true : false
   if (!viaCron && !(await exigirGestor(req))) return json({ erro: 'Não autorizado.' }, 403)
 
   const chave = Deno.env.get('RESEND_API_KEY'), remetente = Deno.env.get('ALERTAS_REMETENTE') ?? 'Primer Vida Frota <onboarding@resend.dev>'
   if (!chave) return json({ erro: 'Envio de e-mail ainda não configurado (falta RESEND_API_KEY).' }, 500)
 
-  const db = admin()
   const [{ data: al }, { data: dest }] = await Promise.all([
     db.from('v_alertas').select('*').order('nivel', { ascending: false }),
     db.from('alerta_destinatarios').select('email').eq('ativo', true),

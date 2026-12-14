@@ -18,7 +18,7 @@ Sistema web (PWA) para gestores e motoristas. Front em React + Vite; back no Sup
 | Manutenção: OS, avarias, revisão por km e data | pronto | pronto |
 | Abastecimento e consumo | pronto | pronto |
 | Rotas planejado x realizado | pronto | pronto |
-| Alertas (visão `v_alertas`) e e-mail diário | pronto | tela e envio prontos; falta chave do Resend e agendamento diário |
+| Alertas (visão `v_alertas`) e e-mail diário | pronto | pronto: envio diário às 7h e botão de envio manual |
 | Painel | pronto | pronto |
 | Relatório mensal em PDF | pronto | pronto (imprimir/salvar PDF) |
 
