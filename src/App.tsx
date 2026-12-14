@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import { supabase, configurado } from './lib/supabase'
 import { sincronizar } from './lib/fila'
@@ -48,5 +48,5 @@ function Shell() {
 }
 
 export default function App() {
-  return <AuthProvider><BrowserRouter><Shell /></BrowserRouter></AuthProvider>
+  return <AuthProvider><HashRouter><Shell /></HashRouter></AuthProvider>
 }

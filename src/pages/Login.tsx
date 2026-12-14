@@ -6,7 +6,7 @@ export default function Login() {
   async function entrar(e: React.FormEvent) {
     e.preventDefault(); setErro('')
     const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
-    if (error) setErro('E-mail ou senha inválidos.')
+    if (error) setErro(error.message.includes('Invalid login') ? 'E-mail ou senha inválidos.' : 'Não foi possível entrar: ' + error.message)
   }
   return (
     <form className="box login" onSubmit={entrar}>
