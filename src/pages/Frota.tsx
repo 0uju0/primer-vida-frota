@@ -29,7 +29,7 @@ export default function Frota() {
 
   return (
     <>
-      <div className="box">
+      <details className="box novo" open={!vs.length}><summary>Cadastrar viatura ou local</summary>
         <b>Nova viatura</b>
         <div className="row">
           <input placeholder="Prefixo (AMB-01)" value={nova.prefixo} onChange={e => setNova({ ...nova, prefixo: e.target.value })} />
@@ -45,22 +45,26 @@ export default function Frota() {
           <button className="p" onClick={() => novoLocal.nome && rodar(supabase.from('locais').insert(novoLocal)).then(() => setNovoLocal({ nome: '', tipo: 'base' }))}>Adicionar</button>
         </div>
         {erro && <p className="erro">{erro}</p>}
-      </div>
-      <table>
-        <thead><tr><th>Viatura</th><th>Tipo</th><th>Status</th><th>Alocação</th><th>Km</th>{DOCS.map(d => <th key={d}>{d}</th>)}</tr></thead>
+      </details>
+      <div className="box" style={{ padding: 0, overflow: 'hidden' }}><div className="rolar"><table>
+        <thead><tr><th>Viatura</th><th>Tipo</th><th>Situação</th><th>Onde está</th><th>Km</th><th>Documentos</th></tr></thead>
         <tbody>{vs.map(v => (
           <tr key={v.id}>
             <td>{v.prefixo}<br /><span className="nota">{v.placa}</span></td>
             <td>{v.tipo === 'uti' ? 'UTI móvel' : 'Básica'}</td>
             <td><select value={v.status} onChange={e => atualizar(v.id, { status: e.target.value as Viatura['status'] })}>{Object.entries(STATUS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></td>
             <td><select value={v.local_id ?? ''} onChange={e => atualizar(v.id, { local_id: e.target.value ? +e.target.value : null })}><option value="">—</option>{locais.map(l => <option key={l.id} value={l.id}>{l.nome}</option>)}</select></td>
-            <td><input type="number" defaultValue={v.km_atual} style={{ width: 95 }} onBlur={e => +e.target.value !== v.km_atual && atualizar(v.id, { km_atual: +e.target.value })} /></td>
-            {DOCS.map(t => { const d = docs.find(x => x.viatura_id === v.id && x.tipo === t); return (
-              <td key={t}><input type="date" defaultValue={d?.vencimento ?? ''} onBlur={e => e.target.value !== (d?.vencimento ?? '') && salvarDoc(v.id, t, e.target.value)} /><br />{d && <TagPrazo dias={diasAte(d.vencimento)} />}</td>) })}
+            <td><input type="number" defaultValue={v.km_atual} aria-label={`Km de ${v.prefixo}`} onBlur={e => +e.target.value !== v.km_atual && atualizar(v.id, { km_atual: +e.target.value })} /></td>
+            <td>{(() => {
+              const meus = DOCS.map(t => ({ t, d: docs.find(x => x.viatura_id === v.id && x.tipo === t) }))
+              const prox = meus.filter(m => m.d).sort((x, y) => (diasAte(x.d!.vencimento) ?? 0) - (diasAte(y.d!.vencimento) ?? 0))[0]
+              return <details className="docs"><summary>{prox ? <>{prox.t}: <TagPrazo dias={diasAte(prox.d!.vencimento)} /></> : 'Sem documentos'}<span className="mais">editar</span></summary>
+                <div className="docgrid">{meus.map(({ t, d }) => <label key={t}>{t}<input type="date" defaultValue={d?.vencimento ?? ''} onBlur={e => e.target.value !== (d?.vencimento ?? '') && salvarDoc(v.id, t, e.target.value)} />{d && <TagPrazo dias={diasAte(d.vencimento)} />}</label>)}</div></details>
+            })()}</td>
           </tr>))}</tbody>
-      </table>
+      </table></div></div>
       {!vs.length && <p className="nota">Nenhuma viatura cadastrada ainda.</p>}
-      <p className="nota">Alertas de documentos: 90, 60, 30 e 7 dias antes do vencimento.</p>
+      <p className="nota">O documento que aparece na linha é o próximo a vencer. Avisos aos 90, 60, 30 e 7 dias.</p>
     </>
   )
 }

@@ -39,7 +39,7 @@ export default function Checklist() {
 
   return (
     <div className="box">
-      <h2>Checklist do turno</h2>
+      <h2>Conferência de materiais</h2>
       <div className="row">
         <select value={vid} onChange={e => setVid(+e.target.value)}>{viaturas.map(x => <option key={x.id} value={x.id}>{x.prefixo}</option>)}</select>
         <select value={turno} onChange={e => setTurno(e.target.value as 'dia' | 'noite')}><option value="dia">Dia</option><option value="noite">Noite</option></select>
