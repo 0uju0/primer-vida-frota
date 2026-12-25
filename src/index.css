@@ -142,3 +142,5 @@ details.novo summary::-webkit-details-marker{display:none}details.novo summary:b
 .card{background:var(--papel);border:1px solid var(--linha);border-radius:12px;padding:16px;border-top:4px solid var(--ciano);color:var(--mudo);font-size:13px}.card b{font:700 30px/1.1 var(--serif);color:var(--c);display:block}
 
 a{color:var(--c)}.sub a,aside nav a{text-decoration:none}
+/* Marca neutra para demonstrações e novos clientes */
+[data-marca="neutra"]{--c:#0b4f4a;--c2:#12665f;--lima:#f2b705;--ciano:#2ec4b6;--lar:#ff7a45;--bg:#f6f4ef;--linha:#e3ded2;--papel:#fffefb}
