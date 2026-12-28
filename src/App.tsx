@@ -19,6 +19,7 @@ import Alertas from './pages/Alertas'
 import Relatorio from './pages/Relatorio'
 import Usuarios from './pages/Usuarios'
 import ItensChecklist from './pages/ItensChecklist'
+import Motoristas from './pages/Motoristas'
 
 type Sub = [string, string]
 type Item = { n: string; to?: string; sub?: Sub[]; contador?: boolean }
@@ -27,7 +28,7 @@ const GESTOR: Item[] = [
   { n: 'Início', to: '/painel' },
   { n: 'Checklist', sub: [['Conferência', '/checklist'], ['Histórico', '/historico']] },
   { n: 'Alertas', to: '/alertas', contador: true },
-  { n: 'Frota e materiais', sub: [['Viaturas', '/frota'], ['Inventário', '/inventario'], ['Manutenção', '/manutencao']] },
+  { n: 'Frota e materiais', sub: [['Viaturas', '/frota'], ['Inventário', '/inventario'], ['Manutenção', '/manutencao'], ['Motoristas', '/motoristas']] },
   { n: 'Custos e rotas', sub: [['Abastecimento', '/abastecimento'], ['Rotas', '/rotas']] },
   { n: 'Relatório', to: '/relatorio' },
   { n: 'Ajustes', sub: [['Usuários', '/usuarios'], ['Itens do checklist', '/itens-do-checklist']] },
@@ -75,6 +76,7 @@ function Shell() {
         <main>
           {grupo?.sub && <div className="sub">{grupo.sub.map(([nome, to]) => <NavLink key={to} to={to} className={pathname === to ? 'active' : ''}>{nome}</NavLink>)}</div>}
           <Routes>
+            <Route path="/motoristas" element={<Motoristas />} />
             <Route path="/checklist" element={<Checklist />} />
             <Route path="/avaria" element={<Avaria />} />
             <Route path="/abastecimento" element={<Abastecimento />} />
