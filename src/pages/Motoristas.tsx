@@ -32,22 +32,22 @@ export default function Motoristas() {
 
   return (
     <>
-      <p className="nota">Quem entra aqui são as pessoas cadastradas como motorista em Ajustes › Usuários. Só gestores veem estes dados. Os avisos de vencimento chegam 90, 30 e 7 dias antes, em Alertas e no Calendário.</p>
+      <p className="nota">Para incluir alguém, cadastre a pessoa como motorista em Ajustes, Usuários. Só gestores veem estes dados. Os vencimentos aparecem em Alertas a partir de 90 dias antes e no Calendário.</p>
       {msg && <p className="erro">{msg}</p>}
-      {ms.length === 0 && <div className="box">Nenhum motorista ainda. Cadastre em Ajustes › Usuários com o perfil Motorista.</div>}
+      {ms.length === 0 && <div className="box">Nenhum motorista ainda. Cadastre em Ajustes, Usuários, com o perfil Motorista.</div>}
       {[...ms].sort((a, b) => pior(a.id) - pior(b.id)).map(m => {
         const meus = ds.filter(d => d.motorista_id === m.id), p = pior(m.id)
         return (
           <details key={m.id} className="grp" open={p <= 30}>
             <summary><b>{m.nome}</b> {!m.ativo && <span className="tag bx">inativo</span>}{' '}
               {meus.length === 0 ? <span className="tag wn">sem documentos</span> : <TagPrazo dias={p === 9999 ? null : p} />}</summary>
-            <div className="row">
-              <label>Telefone<input defaultValue={m.telefone ?? ''} inputMode="tel" onBlur={e => e.target.value !== (m.telefone ?? '') && salvar(m.id, { telefone: e.target.value || null })} /></label>
-              <label>Categoria da CNH<select defaultValue={m.cnh_categoria ?? ''} onChange={e => salvar(m.id, { cnh_categoria: e.target.value || null })}><option value="">—</option>{['B', 'C', 'D', 'E'].map(c => <option key={c}>{c}</option>)}</select></label>
-              <label>Vínculo<select defaultValue={m.vinculo ?? ''} onChange={e => salvar(m.id, { vinculo: e.target.value || null })}><option value="">—</option>{Object.entries(VINCULOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+            <div className="campos">
+              <label className="campo">Telefone<input defaultValue={m.telefone ?? ''} inputMode="tel" onBlur={e => e.target.value !== (m.telefone ?? '') && salvar(m.id, { telefone: e.target.value || null })} /></label>
+              <label className="campo">Categoria da CNH<select defaultValue={m.cnh_categoria ?? ''} onChange={e => salvar(m.id, { cnh_categoria: e.target.value || null })}><option value="">—</option>{['B', 'C', 'D', 'E'].map(c => <option key={c}>{c}</option>)}</select></label>
+              <label className="campo">Vínculo<select defaultValue={m.vinculo ?? ''} onChange={e => salvar(m.id, { vinculo: e.target.value || null })}><option value="">—</option>{Object.entries(VINCULOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
             </div>
             <table><thead><tr><th>Documento ou curso</th><th>Vence em</th><th>Situação</th><th></th></tr></thead>
-              <tbody>{meus.map(d => <tr key={d.id}><td>{d.tipo}</td><td>{fmtData(d.vencimento)}</td><td><TagPrazo dias={diasAte(d.vencimento)} /></td><td><button onClick={() => apagar(d.id)} aria-label="Remover">Remover</button></td></tr>)}</tbody></table>
+              <tbody>{meus.map(d => <tr key={d.id}><td>{d.tipo}</td><td>{fmtData(d.vencimento)}</td><td><TagPrazo dias={diasAte(d.vencimento)} /></td><td><button className="p s g" onClick={() => apagar(d.id)} aria-label="Remover">Remover</button></td></tr>)}</tbody></table>
             <div className="row">
               <select value={novo[m.id]?.tipo ?? ''} onChange={e => setNovo({ ...novo, [m.id]: { ...(novo[m.id] ?? { vencimento: '' }), tipo: e.target.value } })}><option value="">Documento ou curso…</option>{TIPOS.map(t => <option key={t}>{t}</option>)}</select>
               <input type="date" value={novo[m.id]?.vencimento ?? ''} onChange={e => setNovo({ ...novo, [m.id]: { ...(novo[m.id] ?? { tipo: '' }), vencimento: e.target.value } })} />

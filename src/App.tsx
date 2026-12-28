@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import { supabase, configurado, veioDeLinkDeSenha } from './lib/supabase'
@@ -20,23 +20,32 @@ import Relatorio from './pages/Relatorio'
 import Usuarios from './pages/Usuarios'
 import ItensChecklist from './pages/ItensChecklist'
 import Motoristas from './pages/Motoristas'
+import Viatura from './pages/Viatura'
+import Calendario from './pages/Calendario'
+import MeuTurno from './pages/MeuTurno'
+import Turnos from './pages/Turnos'
+import Sugestoes from './pages/Sugestoes'
+import Sugerir from './components/Sugerir'
+
+const Parceiros = lazy(() => import('./pages/Parceiros')) // carrega o mapa só quando a tela é aberta
 
 type Sub = [string, string]
 type Item = { n: string; to?: string; sub?: Sub[]; contador?: boolean }
-// Menu do gestor: 7 entradas; as telas parecidas ficam em abas dentro de cada uma.
+// Menu do gestor: 8 entradas; as telas parecidas ficam em abas dentro de cada uma.
 const GESTOR: Item[] = [
   { n: 'Início', to: '/painel' },
-  { n: 'Checklist', sub: [['Conferência', '/checklist'], ['Histórico', '/historico']] },
+  { n: 'Calendário', to: '/calendario' },
   { n: 'Alertas', to: '/alertas', contador: true },
-  { n: 'Frota e materiais', sub: [['Viaturas', '/frota'], ['Inventário', '/inventario'], ['Manutenção', '/manutencao'], ['Motoristas', '/motoristas']] },
-  { n: 'Custos e rotas', sub: [['Abastecimento', '/abastecimento'], ['Rotas', '/rotas']] },
-  { n: 'Relatório', to: '/relatorio' },
-  { n: 'Ajustes', sub: [['Usuários', '/usuarios'], ['Itens do checklist', '/itens-do-checklist']] },
+  { n: 'Viaturas', sub: [['Frota', '/frota'], ['Manutenção', '/manutencao'], ['Materiais', '/inventario'], ['Conferência', '/checklist'], ['Checklists feitos', '/historico']] },
+  { n: 'Motoristas', sub: [['Cadastro', '/motoristas'], ['Turnos', '/turnos']] },
+  { n: 'Parceiros', to: '/parceiros' },
+  { n: 'Custos e rotas', sub: [['Abastecimento', '/abastecimento'], ['Rotas', '/rotas'], ['Relatório', '/relatorio']] },
+  { n: 'Ajustes', sub: [['Usuários', '/usuarios'], ['Itens do checklist', '/itens-do-checklist'], ['Sugestões', '/sugestoes']] },
 ]
 const MOTORISTA: Item[] = [
-  { n: 'Checklist', to: '/checklist' }, { n: 'Avaria', to: '/avaria' }, { n: 'Abastecimento', to: '/abastecimento' }, { n: 'Meu histórico', to: '/meu-historico' },
+  { n: 'Meu turno', to: '/meu-turno' }, { n: 'Checklist', to: '/checklist' }, { n: 'Avaria', to: '/avaria' }, { n: 'Abastecimento', to: '/abastecimento' }, { n: 'Meu histórico', to: '/meu-historico' },
 ]
-const TITULOS: Record<string, string> = { '/painel': 'Início', '/alertas': 'Alertas', '/relatorio': 'Relatório mensal', '/avaria': 'Registrar avaria', '/abastecimento': 'Abastecimento', '/meu-historico': 'Meu histórico', '/checklist': 'Checklist do turno' }
+const TITULOS: Record<string, string> = { '/painel': 'Início', '/alertas': 'Alertas', '/calendario': 'Calendário', '/parceiros': 'Empresas parceiras', '/meu-turno': 'Meu turno', '/avaria': 'Registrar avaria', '/abastecimento': 'Abastecimento', '/meu-historico': 'Meu histórico', '/checklist': 'Checklist do turno' }
 
 function Shell() {
   const { sessao, perfil, carregando } = useAuth()
@@ -58,7 +67,7 @@ function Shell() {
   if (fora) return <div className="box" style={{ margin: 20 }}>Seu usuário ainda não tem perfil. Peça ao gestor para cadastrar.</div>
 
   const itens = gestor ? GESTOR : MOTORISTA
-  const grupo = itens.find(i => i.sub?.some(([, to]) => to === pathname))
+  const grupo = itens.find(i => i.sub?.some(([, to]) => to === pathname || (to === '/frota' && pathname.startsWith('/viatura/'))))
   const titulo = grupo?.n ?? TITULOS[pathname] ?? ''
   return (
     <div className="app">
@@ -74,15 +83,21 @@ function Shell() {
       <div className="conteudo">
         <div className="topo"><h1>{titulo}</h1></div>
         <main>
-          {grupo?.sub && <div className="sub">{grupo.sub.map(([nome, to]) => <NavLink key={to} to={to} className={pathname === to ? 'active' : ''}>{nome}</NavLink>)}</div>}
+          {grupo?.sub && <div className="sub">{grupo.sub.map(([nome, to]) => <NavLink key={to} to={to} className={pathname === to || (to === '/frota' && pathname.startsWith('/viatura/')) ? 'active' : ''}>{nome}</NavLink>)}</div>}
           <Routes>
-            <Route path="/motoristas" element={<Motoristas />} />
+            <Route path="/meu-turno" element={<MeuTurno />} />
             <Route path="/checklist" element={<Checklist />} />
             <Route path="/avaria" element={<Avaria />} />
             <Route path="/abastecimento" element={<Abastecimento />} />
             <Route path="/meu-historico" element={<Historico />} />
             {gestor && <>
               <Route path="/painel" element={<Painel />} />
+              <Route path="/motoristas" element={<Motoristas />} />
+              <Route path="/viatura/:id" element={<Viatura />} />
+              <Route path="/calendario" element={<Calendario />} />
+              <Route path="/parceiros" element={<Suspense fallback={<p className="nota">Carregando…</p>}><Parceiros /></Suspense>} />
+              <Route path="/turnos" element={<Turnos />} />
+              <Route path="/sugestoes" element={<Sugestoes />} />
               <Route path="/frota" element={<Frota />} />
               <Route path="/historico" element={<Historico gestor />} />
               <Route path="/inventario" element={<Inventario />} />
@@ -96,6 +111,7 @@ function Shell() {
             <Route path="*" element={<Navigate to={itens[0].to ?? itens[0].sub![0][1]} />} />
           </Routes>
         </main>
+        <Sugerir pagina={pathname} />
       </div>
     </div>
   )

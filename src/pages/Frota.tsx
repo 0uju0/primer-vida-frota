@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { Documento, Local, Viatura } from '../lib/tipos'
 import { diasAte, STATUS } from '../lib/util'
@@ -50,7 +51,7 @@ export default function Frota() {
         <thead><tr><th>Viatura</th><th>Tipo</th><th>Situação</th><th>Onde está</th><th>Km</th><th>Documentos</th></tr></thead>
         <tbody>{vs.map(v => (
           <tr key={v.id}>
-            <td>{v.prefixo}<br /><span className="nota">{v.placa}</span></td>
+            <td><Link to={`/viatura/${v.id}`}>{v.prefixo}</Link><br /><span className="nota">{v.placa}</span></td>
             <td>{v.tipo === 'uti' ? 'UTI móvel' : 'Básica'}</td>
             <td><select value={v.status} onChange={e => atualizar(v.id, { status: e.target.value as Viatura['status'] })}>{Object.entries(STATUS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></td>
             <td><select value={v.local_id ?? ''} onChange={e => atualizar(v.id, { local_id: e.target.value ? +e.target.value : null })}><option value="">—</option>{locais.map(l => <option key={l.id} value={l.id}>{l.nome}</option>)}</select></td>

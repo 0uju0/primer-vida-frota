@@ -13,3 +13,7 @@ export function nivelPrazo(dias: number | null): [string, string] {
 }
 export const STATUS: Record<string, string> = { operando: 'Operando', oficina: 'Oficina', baixada: 'Baixada' }
 export const STATUS_COR: Record<string, string> = { operando: 'ok', oficina: 'wn', baixada: 'bx' }
+// Data local em AAAA-MM-DD (toISOString usaria UTC e viraria o dia às 21h).
+export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const somaDias = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+export const fmtReais = (n?: number | null) => Number(n ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })

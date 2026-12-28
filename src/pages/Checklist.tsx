@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { salvarOuEnfileirar, pendentes } from '../lib/fila'
-import { enviarFoto } from '../lib/dados'
+import { enviarFoto, useMeuTurno } from '../lib/dados'
 
 type Viatura = { id: number; prefixo: string; tipo: 'basica' | 'uti'; km_atual: number }
 type Item = { descricao: string; tipo: string }
@@ -19,16 +19,19 @@ export default function Checklist() {
 
   useEffect(() => {
     supabase.from('viaturas').select('id,prefixo,tipo,km_atual').eq('status', 'operando').order('prefixo')
-      .then(({ data }) => { setViaturas(data ?? []); if (data?.[0]) setVid(data[0].id) })
+      .then(({ data }) => { setViaturas(data ?? []) })
     supabase.from('checklist_modelo_itens').select('descricao,tipo').eq('ativo', true).order('ordem')
       .then(({ data }) => setModelos(data ?? []))
   }, [])
+
+  const { turno: meuTurno } = useMeuTurno()
+  useEffect(() => { if (meuTurno) setVid(atual => atual ?? meuTurno.viatura_id) }, [meuTurno])
 
   const v = viaturas.find(x => x.id === vid)
   const itens = modelos.filter(m => m.tipo === v?.tipo).map(m => m.descricao)
 
   async function enviar() {
-    if (!v) return
+    if (!v) return setMsg('Escolha a viatura.')
     const r = await salvarOuEnfileirar({
       viatura_id: v.id, turno, km: km === '' ? null : km, observacoes: obs, feito_em: new Date().toISOString(),
       respostas: await Promise.all(itens.map(async i => ({ item: i, ok: !falta[i], foto_path: fotos[i] && navigator.onLine ? await enviarFoto(fotos[i]) : null }))),
@@ -41,7 +44,7 @@ export default function Checklist() {
     <div className="box">
       <h2>Conferência de materiais</h2>
       <div className="row">
-        <select value={vid} onChange={e => setVid(+e.target.value)}>{viaturas.map(x => <option key={x.id} value={x.id}>{x.prefixo}</option>)}</select>
+        <select aria-label="Viatura" value={vid ?? 0} onChange={e => setVid(+e.target.value || undefined)}><option value={0}>Viatura…</option>{viaturas.map(x => <option key={x.id} value={x.id}>{x.prefixo}</option>)}</select>
         <select value={turno} onChange={e => setTurno(e.target.value as 'dia' | 'noite')}><option value="dia">Dia</option><option value="noite">Noite</option></select>
         <input type="number" placeholder={`Km (último: ${v?.km_atual ?? '-'})`} value={km} onChange={e => setKm(e.target.value ? +e.target.value : '')} />
       </div>

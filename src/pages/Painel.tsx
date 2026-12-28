@@ -5,6 +5,7 @@ import type { Alerta, Viatura } from '../lib/tipos'
 import { agrupar } from '../lib/alertas'
 import { STATUS, STATUS_COR } from '../lib/util'
 import { Tag } from '../components/Tag'
+import ProximosDias from '../components/ProximosDias'
 
 type Local = { id: number; nome: string }
 
@@ -43,9 +44,10 @@ export default function Painel() {
           <button className="p s" onClick={() => nav('/alertas')}>{urgentes.length > 4 ? `Ver os ${urgentes.length} alertas críticos` : 'Ver todos os alertas'}</button></>
           : <p className="nota">Documentos, validades e revisões estão sob controle.</p>}
       </div>
+      <ProximosDias />
       <h3>Frota agora</h3>
       <div className="patio">{vs.map(v => (
-        <button key={v.id} className={`vt v-${v.status === 'operando' ? 'ok' : v.status === 'oficina' ? 'of' : 'bx'}`} onClick={() => nav('/frota')} aria-label={`${v.prefixo}, ${STATUS[v.status]}`}>
+        <button key={v.id} className={`vt v-${v.status === 'operando' ? 'ok' : v.status === 'oficina' ? 'of' : 'bx'}`} onClick={() => nav('/viatura/' + v.id)} aria-label={`${v.prefixo}, ${STATUS[v.status]}`}>
           <span className="pl">{v.prefixo}</span>
           <span className="st">{v.status === 'operando' ? (comProblema(v) ? <Tag cor="al">Atenção</Tag> : <Tag cor="ok">Operando</Tag>) : <Tag cor={STATUS_COR[v.status]}>{STATUS[v.status]}</Tag>}</span>
           <small>{v.status === 'operando' ? local(v) : v.tipo === 'uti' ? 'UTI móvel' : 'Básica'}</small>

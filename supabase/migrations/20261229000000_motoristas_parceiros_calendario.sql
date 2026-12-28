@@ -24,7 +24,7 @@ alter table ordens_servico add column if not exists custo_pecas numeric(12,2) no
   add column if not exists parceiro_id bigint references parceiros,
   add column if not exists anexo_path text,
   add column if not exists km_na_os integer;
-create or replace function public.os_custo_total() returns trigger language plpgsql as $$
+create or replace function public.os_custo_total() returns trigger language plpgsql set search_path = public as $$
 begin
   if new.custo_pecas > 0 or new.custo_mao_obra > 0 then new.custo := new.custo_pecas + new.custo_mao_obra; end if;
   return new;
@@ -129,10 +129,10 @@ from parceiros pa where pa.ativo and pa.contrato_vence - current_date <= 30;
 
 
 create or replace view v_calendario with (security_invoker = true) as
-select 'demanda' as origem, d.id, d.inicio as data, d.titulo, d.tipo, v.prefixo, d.status
+select 'demanda'::text as origem, d.id, d.inicio as data, d.titulo, d.tipo, v.prefixo, d.status
 from demandas d left join viaturas v on v.id = d.viatura_id where d.status <> 'cancelada'
 union all select 'documento', d.id, d.vencimento, d.tipo || ' vence', 'documento', v.prefixo, 'aberta' from documentos d join viaturas v on v.id = d.viatura_id
 union all select 'revisao', v.id, v.revisao_data, 'revisão por data', 'manutencao', v.prefixo, 'aberta' from viaturas v where v.revisao_data is not null and v.status <> 'baixada'
 union all select 'oficina', o.id, o.retorno_previsto, 'retorno da oficina: ' || o.descricao, 'manutencao', v.prefixo, 'aberta' from ordens_servico o join viaturas v on v.id = o.viatura_id where o.status = 'aberta' and o.retorno_previsto is not null
-union all select 'motorista', d.id, d.vencimento, d.tipo || ' de ' || p.nome, 'motorista', null, 'aberta' from motorista_documentos d join perfis p on p.id = d.motorista_id where p.ativo
-union all select 'parceiro', pa.id, pa.contrato_vence, 'contrato de ' || pa.nome, 'parceiro', null, 'aberta' from parceiros pa where pa.ativo and pa.contrato_vence is not null;
+union all select 'motorista', d.id, d.vencimento, d.tipo || ' de ' || p.nome, 'motorista', null::text, 'aberta' from motorista_documentos d join perfis p on p.id = d.motorista_id where p.ativo
+union all select 'parceiro', pa.id, pa.contrato_vence, 'contrato de ' || pa.nome, 'parceiro', null::text, 'aberta' from parceiros pa where pa.ativo and pa.contrato_vence is not null;

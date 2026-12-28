@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { useViaturas } from '../lib/dados'
+import { useMeuTurno, useViaturas } from '../lib/dados'
 
 type Ab = { id: number; viatura_id: number; litros: number; valor: number; km: number; feito_em: string; perfis: { nome: string } | null }
 
@@ -9,6 +9,8 @@ export default function Abastecimento() {
   const [lista, setLista] = useState<Ab[]>([]), [f, setF] = useState({ viatura_id: 0, litros: 0, valor: 0, km: 0 }), [msg, setMsg] = useState('')
   const carregar = () => supabase.from('abastecimentos').select('*, perfis(nome)').order('feito_em', { ascending: false }).limit(300).then(r => setLista((r.data as Ab[]) ?? []))
   useEffect(() => { carregar() }, [])
+  const { turno } = useMeuTurno()
+  useEffect(() => { if (turno) setF(f => f.viatura_id ? f : { ...f, viatura_id: turno.viatura_id }) }, [turno])
   async function salvar() {
     if (!f.viatura_id || !f.litros || !f.km) return setMsg('Preencha viatura, litros e km.')
     const { data: u } = await supabase.auth.getUser()
