@@ -20,7 +20,7 @@ export default function FecharOS({ os, viatura, parceiros, outraAberta, aoTermin
     if (error) return falha('Não foi concluída: ' + error.message)
     const campos: Partial<Viatura> = {}
     if (f.liberar) campos.status = 'operando'
-    if (preventiva) { campos.revisao_km = f.revisao_km ? +f.revisao_km : null; campos.revisao_data = f.revisao_data || null }
+    if (preventiva) { if (f.revisao_km) campos.revisao_km = +f.revisao_km; if (f.revisao_data) campos.revisao_data = f.revisao_data } // em branco mantém o aviso anterior
     if (Object.keys(campos).length) { const r = await supabase.from('viaturas').update(campos).eq('id', os.viatura_id); if (r.error) return falha('A OS foi concluída, mas a viatura não foi atualizada: ' + r.error.message) }
     aoTerminar()
   }
