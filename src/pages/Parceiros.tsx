@@ -5,7 +5,7 @@ import { diasAte, fmtData, fmtReais } from '../lib/util'
 import { Tag, TagPrazo } from '../components/Tag'
 import Mapa from '../components/Mapa'
 
-const CATS: Record<string, string> = { oficina: 'Oficina mecânica', eletrica: 'Elétrica', funilaria: 'Funilaria e pintura', pneus: 'Pneus', posto: 'Posto de combustível', guincho: 'Guincho', seguradora: 'Seguradora', equipamentos: 'Equipamentos médicos', cliente: 'Cliente ou hospital', outro: 'Outro' }
+const CATS: Record<string, string> = { oficina: 'Oficina mecânica', eletrica: 'Elétrica', ar: 'Ar-condicionado', funilaria: 'Funilaria e pintura', pneus: 'Pneus', posto: 'Posto de combustível', guincho: 'Guincho', seguradora: 'Seguradora', remocao: 'Remoção terceirizada', equipamentos: 'Equipamentos médicos', cliente: 'Cliente ou hospital', outro: 'Outro' }
 type Form = Omit<Parceiro, 'id'> & { id?: number }
 const VAZIO: Form = { nome: '', categoria: 'oficina', contato_nome: '', telefone: '', email: '', endereco: '', cidade: '', lat: null, lng: null, contrato_vence: '', avaliacao: null, observacao: '', ativo: true }
 type Servico = { parceiro_id: number; custo: number; aberta_em: string; concluida_em: string | null }

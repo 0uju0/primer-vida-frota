@@ -2,9 +2,9 @@ import { supabase } from './supabase'
 import type { Demanda } from './tipos'
 
 export type Evento = { chave: string; origem: string; id: number; data: string; fim: string; titulo: string; tipo: string; prefixo: string | null; hora: string | null; feita: boolean; demanda?: Demanda }
-export const CATEGORIAS: Record<string, string> = { transporte: 'Transporte ou evento', manutencao: 'Manutenção', documento: 'Documento da viatura', motorista: 'Motorista', parceiro: 'Parceiro', outro: 'Outro' }
+export const CATEGORIAS: Record<string, string> = { transporte: 'Transporte ou evento', manutencao: 'Oficina e manutenção', documento: 'Documento ou multa', motorista: 'Motorista', parceiro: 'Parceiro', outro: 'Outro' }
 /** Categorias que o gestor pode criar à mão; "documento" só entra pelos vencimentos da viatura. */
-export const CATEGORIAS_MANUAIS = ['transporte', 'manutencao', 'motorista', 'parceiro', 'outro']
+export const CATEGORIAS_MANUAIS = ['manutencao', 'transporte', 'motorista', 'parceiro', 'outro']
 
 type LinhaCalendario = { origem: string; id: number; data: string; titulo: string; tipo: string; prefixo: string | null }
 type DemandaComViatura = Demanda & { viaturas: { prefixo: string } | null }

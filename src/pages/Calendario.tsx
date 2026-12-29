@@ -8,7 +8,7 @@ import { Tag } from '../components/Tag'
 
 type Form = { id?: number; titulo: string; tipo: string; inicio: string; fim: string; hora: string; viatura_id: number; motorista_id: string; parceiro_id: number; descricao: string }
 type Opcao = { id: string | number; nome: string }
-const VAZIO: Form = { titulo: '', tipo: 'transporte', inicio: '', fim: '', hora: '', viatura_id: 0, motorista_id: '', parceiro_id: 0, descricao: '' }
+const VAZIO: Form = { titulo: '', tipo: 'manutencao', inicio: '', fim: '', hora: '', viatura_id: 0, motorista_id: '', parceiro_id: 0, descricao: '' }
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 const VISOES = { mes: 'Mês', lista: 'Lista', viaturas: 'Por viatura' }
 
@@ -93,7 +93,7 @@ export default function Calendario() {
 
       {form && <div className="box"><b>{form.id ? 'Editar demanda' : 'Nova demanda'}</b>
         <div className="campos">
-          <label className="campo dupla">O que precisa ser feito<input autoFocus value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} /></label>
+          <label className="campo dupla">O que precisa ser feito<input autoFocus placeholder="Levar a viatura para a oficina" value={form.titulo} onChange={e => setForm({ ...form, titulo: e.target.value })} /></label>
           <label className="campo">Tipo<select value={form.tipo} onChange={e => setForm({ ...form, tipo: e.target.value })}>{CATEGORIAS_MANUAIS.map(k => <option key={k} value={k}>{CATEGORIAS[k]}</option>)}</select></label>
           <label className="campo">Data<input type="date" value={form.inicio} onChange={e => setForm({ ...form, inicio: e.target.value })} /></label>
           <label className="campo">Até (opcional)<input type="date" min={form.inicio} value={form.fim} onChange={e => setForm({ ...form, fim: e.target.value })} /></label>

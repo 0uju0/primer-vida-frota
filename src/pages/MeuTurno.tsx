@@ -58,7 +58,7 @@ export default function MeuTurno() {
         <ul className="passos">
           {passo('/checklist', 'Checklist', feito.checklist ? 'Feito' : fila ? 'Guardado no aparelho, será enviado com internet' : 'Pendente: faça antes de sair', feito.checklist > 0 || fila > 0)}
           {passo('/abastecimento', 'Abastecimento', feito.abastecimento ? `${feito.abastecimento} neste turno` : 'Registre se abastecer', feito.abastecimento > 0)}
-          {passo('/avaria', 'Avaria ou ocorrência', feito.avaria ? `${feito.avaria} neste turno` : 'Registre se acontecer algo', feito.avaria > 0)}
+          {passo('/avaria', 'Ocorrência', feito.avaria ? `${feito.avaria} neste turno` : 'Avaria, pane ou acidente', feito.avaria > 0)}
         </ul></div>
       <div className="box estreita"><b>Encerrar turno</b>
         <label className="campo">Km no painel<input type="number" inputMode="numeric" min={0} value={km} onChange={e => setKm(e.target.value)} /></label>

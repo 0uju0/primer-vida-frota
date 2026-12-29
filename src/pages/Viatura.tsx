@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import type { Avaria, Documento, OS, Turno, Viatura as V } from '../lib/tipos'
+import { OCORRENCIAS, type Avaria, type Documento, type OS, type Turno, type Viatura as V } from '../lib/tipos'
 import { diasAte, fmtData, fmtNum, fmtReais, STATUS, STATUS_COR } from '../lib/util'
 import { Tag, TagPrazo } from '../components/Tag'
 
-type Ab = { valor: number; litros: number; km: number; feito_em: string }
+type Ab = { valor: number; litros: number | null; km: number | null; feito_em: string }
 type Situacao = { status: V['status']; desde: string }
 type Fato = { data: string; tipo: string; texto: string }
 type Dados = { frota: V[]; docs: Documento[]; os: OS[]; av: Avaria[]; ab: Ab[]; tu: Turno[]; chk: { feito_em: string; perfis: { nome: string } | null }[]; sit: Situacao[]; abertos: { viatura_id: number }[] }
@@ -48,22 +48,23 @@ export default function Viatura() {
   const v = d.frota.find(x => x.id === id)
   if (!v) return <div className="box">{erro || 'Viatura não encontrada.'} <Link to="/frota">Voltar para a frota</Link></div>
 
+  const salvar = async (c: Partial<V>) => { const { error } = await supabase.from('viaturas').update(c).eq('id', id); setErro(error?.message ?? '') }
   const manut = d.os.reduce((s, o) => s + Number(o.custo), 0), comb = d.ab.reduce((s, a) => s + Number(a.valor), 0)
-  const kms = [...d.ab.map(a => a.km), ...d.tu.flatMap(t => [t.km_inicial, t.km_final ?? t.km_inicial])], rodados = kms.length > 1 ? Math.max(...kms) - Math.min(...kms) : 0
+  const kms = [...d.ab.flatMap(a => a.km ?? []), ...d.tu.flatMap(t => [t.km_inicial, t.km_final ?? t.km_inicial])], rodados = kms.length > 1 ? Math.max(...kms) - Math.min(...kms) : 0
   const planejadas = d.os.filter(o => o.tipo === 'preventiva').length, disp = disponibilidade(d.sit)
   const emTurno = d.tu.find(t => !t.fim)
   const reservas = v.status === 'operando' ? [] : d.frota.filter(x => x.id !== id && x.tipo === v.tipo && x.status === 'operando' && !d.abertos.some(t => t.viatura_id === x.id))
   const fatos: Fato[] = [
     ...d.os.map(o => ({ data: o.aberta_em, tipo: o.tipo === 'preventiva' ? 'Manutenção planejada' : 'Manutenção não planejada', texto: `${o.descricao}${Number(o.custo) ? `, ${fmtReais(o.custo)}` : ''}${o.status === 'aberta' ? ' (em aberto)' : ''}` })),
-    ...d.av.map(a => ({ data: a.criado_em, tipo: 'Avaria', texto: `${a.descricao}${a.perfis ? `, por ${a.perfis.nome}` : ''}` })),
-    ...d.ab.map(a => ({ data: a.feito_em, tipo: 'Abastecimento', texto: `${fmtNum(a.litros)} L, ${fmtReais(a.valor)}` })),
+    ...d.av.map(a => ({ data: a.criado_em, tipo: OCORRENCIAS[a.tipo ?? 'avaria'], texto: `${a.descricao}${a.perfis ? `, por ${a.perfis.nome}` : ''}` })),
+    ...d.ab.map(a => ({ data: a.feito_em, tipo: 'Abastecimento', texto: `${a.litros ? `${fmtNum(a.litros)} L, ` : ''}${fmtReais(a.valor)}` })),
     ...d.tu.map(t => ({ data: t.inicio, tipo: 'Turno', texto: `${t.perfis?.nome ?? ''}${t.km_final != null ? `, ${fmtNum(t.km_final - t.km_inicial)} km` : t.fim ? '' : ' (em andamento)'}` })),
     ...d.chk.map(c => ({ data: c.feito_em, tipo: 'Checklist', texto: c.perfis?.nome ?? '' })),
   ].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 60)
   return (
     <>
       <p><Link to="/frota">Voltar para a frota</Link></p>
-      {erro && <p className="erro" role="alert">Parte dos dados não carregou: {erro}</p>}
+      {erro && <p className="erro" role="alert">Algo não funcionou: {erro}</p>}
       <div className="ficha-topo"><span className="pl">{v.prefixo}</span><Tag cor={STATUS_COR[v.status]}>{STATUS[v.status]}</Tag>
         <span>{v.tipo === 'uti' ? 'UTI móvel' : 'Básica'}{v.placa && `, placa ${v.placa}`}, {fmtNum(v.km_atual)} km</span>{emTurno && <span>Em turno com {emTurno.perfis?.nome}</span>}</div>
       {v.status !== 'operando' && <div className="box urg"><b>Quem pode substituir</b><p>{reservas.length ? <>Do mesmo tipo, operando e sem turno aberto: {reservas.map((r, i) => <span key={r.id}>{i > 0 && ', '}<Link to={`/viatura/${r.id}`}>{r.prefixo}</Link></span>)}.</> : 'Nenhuma viatura do mesmo tipo está livre agora.'}</p></div>}
@@ -79,6 +80,8 @@ export default function Viatura() {
         <div className="box"><b>Prazos</b><ul className="lista-local">
           {d.docs.map(x => <li key={x.id}><b>{x.tipo}</b><span>{fmtData(x.vencimento)} <TagPrazo dias={diasAte(x.vencimento)} /></span></li>)}
           <li><b>Revisão por data</b><span>{fmtData(v.revisao_data)}</span></li><li><b>Revisão por km</b><span>{fmtNum(v.revisao_km)}</span></li></ul>
+          <div className="campos"><label className="campo">Modelo e ano<input defaultValue={v.modelo ?? ''} onBlur={e => salvar({ modelo: e.target.value.trim() || null })} /></label>
+            <label className="campo">Revisar a cada (km)<input type="number" min={1} defaultValue={v.revisao_intervalo_km ?? ''} onBlur={e => salvar({ revisao_intervalo_km: +e.target.value || null })} /><small>Use o manual do veículo.</small></label></div>
           {!d.docs.length && <p className="nota">Nenhum documento cadastrado. Preencha na tela Frota.</p>}</div>
       </div>
     </>)
