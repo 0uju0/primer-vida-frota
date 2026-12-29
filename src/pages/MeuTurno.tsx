@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useMeuTurno, useViaturas } from '../lib/dados'
 import { pendentes } from '../lib/fila'
-import { fmtNum } from '../lib/util'
+import type { Demanda } from '../lib/tipos'
+import { fmtData, fmtNum, hoje, iso, somaDias } from '../lib/util'
 
 export default function MeuTurno() {
   const { vs } = useViaturas(), { turno, lido, recarregar } = useMeuTurno()
   const [vid, setVid] = useState(0), [km, setKm] = useState(''), [msg, setMsg] = useState(''), [enviando, setEnviando] = useState(false)
+  const [dems, setDems] = useState<Demanda[]>([])
   const [feito, setFeito] = useState({ checklist: 0, avaria: 0, abastecimento: 0 })
   const v = vs.find(x => x.id === (turno?.viatura_id ?? vid))
 
@@ -19,11 +21,14 @@ export default function MeuTurno() {
     setFeito({ checklist, avaria, abastecimento })
   }, [turno])
   useEffect(() => { contar() }, [contar])
+  useEffect(() => { supabase.auth.getSession().then(({ data }) => {
+    if (data.session) supabase.from('demandas').select('*').eq('motorista_id', data.session.user.id).eq('status', 'aberta').lte('inicio', iso(somaDias(hoje(), 7))).order('inicio').then(r => setDems((r.data as Demanda[]) ?? []))
+  }) }, [])
 
   async function gravar(acao: () => PromiseLike<{ error: { message: string; code?: string } | null }>, certo: string) {
     if (!navigator.onLine) return setMsg('Sem internet. O turno precisa de conexão para começar ou terminar; o checklist funciona sem ela.')
     setEnviando(true); const { error } = await acao(); setEnviando(false)
-    if (error) return setMsg(error.code === '23505' ? 'Você já tem um turno aberto. Atualize a página.' : 'Não foi salvo: ' + error.message)
+    if (error) return setMsg(error.code === '23505' ? 'Você já tem um turno aberto. Atualize a página.' : error.code === 'P0001' ? error.message : 'Não foi salvo: ' + error.message)
     setKm(''); setMsg(certo); recarregar()
   }
   function iniciar() {
@@ -43,12 +48,13 @@ export default function MeuTurno() {
   const confirmarSalto = (dif: number) => window.confirm(`São ${fmtNum(dif)} km a mais que o último registro. O km está certo?`)
 
   if (!lido) return <p className="nota">Carregando…</p>
-  if (!turno) return (
+  const combinados = dems.length > 0 && <div className="box estreita"><b>Marcado para você</b><ul className="agenda">{dems.map(d => <li key={d.id} className={'cat-' + d.tipo}><span className="quando">{fmtData(d.inicio).slice(0, 5)}{d.hora && ` ${d.hora.slice(0, 5)}`}</span><span>{d.viatura_id && <b>{vs.find(x => x.id === d.viatura_id)?.prefixo} </b>}{d.titulo}{d.descricao && <small>{d.descricao}</small>}</span></li>)}</ul></div>
+  if (!turno) return (<>
     <div className="box estreita"><b>Iniciar turno</b>
       <label className="campo">Viatura<select value={vid} onChange={e => setVid(+e.target.value)}><option value={0}>Escolha…</option>{vs.filter(x => x.status === 'operando').map(x => <option key={x.id} value={x.id}>{x.prefixo}{x.placa && ` (${x.placa})`}</option>)}</select></label>
       <label className="campo">Km no painel<input type="number" inputMode="numeric" min={0} value={km} onChange={e => setKm(e.target.value)} />{v && <small>Último registro: {fmtNum(v.km_atual)}</small>}</label>
       {msg && <p role="status">{msg}</p>}
-      <button className="p largo" disabled={enviando} onClick={iniciar}>Iniciar turno</button></div>)
+      <button className="p largo" disabled={enviando} onClick={iniciar}>Iniciar turno</button></div>{combinados}</>)
   const fila = pendentes()
   const passo = (to: string, nome: string, situacao: string, ok = false) => <li className={ok ? 'feito' : ''}><Link to={to}><b>{nome}</b><small>{situacao}</small></Link></li>
   return (
@@ -65,5 +71,6 @@ export default function MeuTurno() {
         {!feito.checklist && !fila && <p className="nota">O checklist deste turno ainda não foi feito.</p>}
         {msg && <p role="status">{msg}</p>}
         <button className="p largo" disabled={enviando} onClick={terminar}>Encerrar turno</button></div>
+      {combinados}
     </>)
 }

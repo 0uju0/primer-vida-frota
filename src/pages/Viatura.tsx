@@ -79,9 +79,11 @@ export default function Viatura() {
         <div className="box"><b>Histórico</b>{fatos.length ? <ul className="agenda">{fatos.map((f, i) => <li key={i}><span className="quando">{new Date(f.data).toLocaleDateString('pt-BR')}</span><span><b>{f.tipo}</b> {f.texto}</span></li>)}</ul> : <p className="nota">Nada registrado ainda.</p>}</div>
         <div className="box"><b>Prazos</b><ul className="lista-local">
           {d.docs.map(x => <li key={x.id}><b>{x.tipo}</b><span>{fmtData(x.vencimento)} <TagPrazo dias={diasAte(x.vencimento)} /></span></li>)}
-          <li><b>Revisão por data</b><span>{fmtData(v.revisao_data)}</span></li><li><b>Revisão por km</b><span>{fmtNum(v.revisao_km)}</span></li></ul>
+          </ul>
           <div className="campos"><label className="campo">Modelo e ano<input defaultValue={v.modelo ?? ''} onBlur={e => salvar({ modelo: e.target.value.trim() || null })} /></label>
             <label className="campo">Revisar a cada (km)<input type="number" min={1} defaultValue={v.revisao_intervalo_km ?? ''} onBlur={e => salvar({ revisao_intervalo_km: +e.target.value || null })} /><small>Use o manual do veículo.</small></label></div>
+          <div className="campos"><label className="campo">Próxima revisão (km)<input type="number" min={0} defaultValue={v.revisao_km ?? ''} onBlur={e => salvar({ revisao_km: +e.target.value || null })} /></label>
+            <label className="campo">Próxima revisão (data)<input type="date" defaultValue={v.revisao_data ?? ''} onBlur={e => salvar({ revisao_data: e.target.value || null })} /></label></div>
           {!d.docs.length && <p className="nota">Nenhum documento cadastrado. Preencha na tela Frota.</p>}</div>
       </div>
     </>)

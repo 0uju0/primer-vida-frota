@@ -63,12 +63,11 @@ button.s{padding:4px 12px;font-size:13px}
 .mail{border:1px dashed #cfc6b0;border-radius:10px;padding:14px;background:#fff;font-size:14px}
 .thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;margin-right:4px}
 /* checklist: linhas grandes para o dedo */
-label.item{display:flex;gap:14px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--linha);border-radius:8px;min-height:56px;cursor:pointer}
-label.item:has(.item input[type=checkbox]:not(:checked)){background:#fff3ec;box-shadow:inset 4px 0 0 var(--lar)}
-.item input[type=checkbox],.ci{appearance:none;flex:none;width:30px;height:30px;min-height:0!important;border-radius:9px;border:2px solid #b9b19c;background:#fff;display:grid;place-content:center;cursor:pointer;margin:0}
-.item input[type=checkbox]:checked{background:var(--c);border-color:var(--c)}.item input[type=checkbox]:checked::after{content:'';width:8px;height:15px;border:solid var(--lima);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.item input[type=checkbox]:not(:checked){border-color:var(--lar)}.item input[type=checkbox]:not(:checked)::after{content:'faltando';font:700 0/0 sans-serif}
-label.item input[type=file]{font-size:13px;color:transparent;border:0;padding:0;background:none;min-height:0!important;width:150px}label.item input[type=file]::file-selector-button{font:600 13px 'Nunito Sans',sans-serif;color:var(--c);background:#fff;border:1px solid #c6cfdf;border-radius:99px;padding:6px 14px;cursor:pointer}
+.item{display:flex;gap:14px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--linha);border-radius:8px;min-height:56px}.item .nome{flex:1}
+.item.ruim{background:#fff3ec;box-shadow:inset 4px 0 0 var(--lar)}.item.bom{box-shadow:inset 4px 0 0 #17622f}
+.resp{display:flex;gap:8px;flex:none}.resp button{min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid #c6cfdf;background:#fff;color:var(--c);font:inherit;font-weight:700;cursor:pointer}.resp button[aria-pressed=true]:first-child{background:#17622f;border-color:#17622f;color:#fff}.resp button[aria-pressed=true]:last-child{background:#b3360b;border-color:#b3360b;color:#fff}
+.ci{appearance:none;flex:none;width:30px;height:30px;min-height:0!important;border-radius:9px;border:2px solid #b9b19c;background:#fff;display:grid;place-content:center;cursor:pointer;margin:0}
+.item input[type=file]{font-size:13px;color:transparent;border:0;padding:0;background:none;min-height:0!important;width:150px}.item input[type=file]::file-selector-button{font:600 13px 'Nunito Sans',sans-serif;color:var(--c);background:#fff;border:1px solid #c6cfdf;border-radius:99px;padding:6px 14px;cursor:pointer}
 .login{max-width:380px;margin:0;background:#fff;display:flex;flex-direction:column;gap:10px}.erro{color:#9b1c0e;font-weight:600;margin:0}
 .entrada{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh;grid-column:1/-1}
 .hero{background:var(--c);color:#fff;padding:48px 44px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
@@ -95,7 +94,7 @@ body.fora .app{display:block}body.fora aside,body.fora .topo{display:none}body.f
  .sit h2{font-size:30px}.duas{grid-template-columns:1fr}.kpis{width:100%;flex-wrap:wrap}.kpis div{flex:1 1 45%;border-top:1px solid var(--linha)}
  .entrada{grid-template-columns:1fr;min-height:0}.hero{padding:30px 24px}.hero svg{width:260px}
  table{display:block;overflow-x:auto}
- label.item{flex-wrap:wrap}label.item input[type=file]{flex-basis:100%;margin:0 0 0 44px!important;max-width:none!important;min-height:44px!important}
+ .item{flex-wrap:wrap}.item .nome{flex-basis:100%}.item input[type=file]{flex:1;margin:0!important;max-width:none!important;min-height:44px!important}
 }
 
 body{font-size:16px;line-height:1.55}
@@ -129,7 +128,6 @@ details.mailbox summary b{flex:1}details.mailbox summary b{font:700 18px var(--s
 }
 @media(prefers-reduced-motion:reduce){.vt{transition:none}.vt:hover{transform:none}}
 @media print{aside,.topo,.noprint,#toast{display:none!important}.app{display:block}body{background:#fff}main{padding:0;max-width:none}.box,table{box-shadow:none}}
-.item input[type=checkbox]{min-height:0!important}
 .sub a{padding:10px 16px;font-weight:600;color:var(--mudo);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 .sub a:hover{color:var(--c)}.sub a.active{color:var(--c);border-bottom-color:var(--c)}
 aside nav a{color:#e8eefa;border-left:3px solid transparent;text-decoration:none;padding:12px 14px;border-radius:0 8px 8px 0;display:flex;align-items:center;min-height:44px}

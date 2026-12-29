@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import { OCORRENCIAS, SERVICOS, type Avaria, type OS, type Parceiro, type Viatura } from '../lib/tipos'
 import Cotacoes from '../components/Cotacoes'
 import Foto from '../components/Foto'
-import { diasAte, fmtData, fmtNum, fmtReais, STATUS, STATUS_COR } from '../lib/util'
+import { diasAte, fmtData, fmtNum, fmtReais, iso, STATUS, STATUS_COR } from '../lib/util'
 import { Tag } from '../components/Tag'
 import FecharOS from '../components/FecharOS'
 import { urlFoto } from '../lib/dados'
@@ -37,9 +37,14 @@ export default function Manutencao() {
   }
   async function avariaVirarOS(a: Avaria) {
     const prev = new Date(); prev.setDate(prev.getDate() + 3)
-    const ok = await abrir({ viatura_id: a.viatura_id, tipo: 'corretiva', descricao: a.descricao, avaria_id: a.id, retorno_previsto: prev.toISOString().slice(0, 10) }, a.impede_uso)
+    const ok = await abrir({ viatura_id: a.viatura_id, tipo: 'corretiva', descricao: a.descricao, avaria_id: a.id, retorno_previsto: iso(prev) }, a.impede_uso)
     if (!ok) return
     await supabase.from('avarias').update({ status: 'virou_os' }).eq('id', a.id); carregar()
+  }
+  async function descartar(a: Avaria) {
+    const parada = vs.find(v => v.id === a.viatura_id)?.status === 'oficina'
+    if (!window.confirm('Descartar esta ocorrência sem abrir ordem de serviço?' + (parada ? ' A viatura continua em Oficina até você mudar a situação na tela Frota.' : ''))) return
+    const { error } = await supabase.from('avarias').update({ status: 'descartada' }).eq('id', a.id); setErro(error?.message ?? ''); carregar()
   }
   return (
     <>
@@ -67,7 +72,7 @@ export default function Manutencao() {
       <div className="box"><b>Ocorrências informadas pelos motoristas</b>
         {av.length ? <table><thead><tr><th>Data</th><th>Viatura</th><th>Motorista</th><th>Descrição</th><th>Foto</th><th></th></tr></thead>
           <tbody>{av.map(a => <tr key={a.id}><td>{new Date(a.criado_em).toLocaleString('pt-BR')}</td><td>{pref(a.viatura_id)}</td><td>{a.perfis?.nome ?? '—'}</td>
-            <td>{a.tipo && a.tipo !== 'avaria' && <b>{OCORRENCIAS[a.tipo]}: </b>}{a.descricao}{a.local && `, em ${a.local}`} {a.paciente_a_bordo && <Tag cor="al">havia paciente a bordo</Tag>} {a.impede_uso && <Tag cor="al">impede uso</Tag>}</td><td><Foto caminho={a.foto_path} /></td><td>{a.status === 'aberta' ? <button className="p s" onClick={() => avariaVirarOS(a)}>Gerar OS</button> : a.status === 'virou_os' ? 'OS aberta' : 'Descartada'}</td></tr>)}</tbody></table>
+            <td>{a.tipo && a.tipo !== 'avaria' && <b>{OCORRENCIAS[a.tipo]}: </b>}{a.descricao}{a.local && `, em ${a.local}`} {a.paciente_a_bordo && <Tag cor="al">havia paciente a bordo</Tag>} {a.impede_uso && <Tag cor="al">impede uso</Tag>}</td><td><Foto caminho={a.foto_path} /></td><td>{a.status === 'aberta' ? <span className="row"><button className="p s" onClick={() => avariaVirarOS(a)}>Gerar OS</button><button className="p s g" onClick={() => descartar(a)}>Descartar</button></span> : a.status === 'virou_os' ? 'OS aberta' : 'Descartada'}</td></tr>)}</tbody></table>
           : <p className="nota">Nenhuma ocorrência registrada.</p>}
       </div>
       <table>

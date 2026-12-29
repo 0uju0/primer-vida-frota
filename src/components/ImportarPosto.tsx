@@ -37,7 +37,7 @@ export default function ImportarPosto({ aoTerminar }: { aoTerminar: () => void }
       if (error) return falha(`Parou depois de ${entraram} abastecimentos: ${error.message}. Pode importar o mesmo arquivo de novo, nada se repete.`)
       entraram += data?.length ?? 0
     }
-    setIndo(false); setCompras([]); setMsg(`${entraram} abastecimentos importados.${linhas.length > entraram ? ` ${linhas.length - entraram} já estavam no sistema.` : ''}${fora ? ` ${fora} ficaram de fora, sem viatura.` : ''}`); aoTerminar()
+    setIndo(false); setCompras([]); setMsg(`${entraram} abastecimentos importados.${linhas.length > entraram ? ` ${linhas.length - entraram} já estavam no sistema ou foram lançados pelo motorista, e não contam duas vezes.` : ''}${fora ? ` ${fora} ficaram de fora, sem viatura.` : ''}`); aoTerminar()
   }
   const frotaPrevia = [...base, ...novas.filter(v => v.usar).map((v, i) => ({ ...v, id: -1 - i }))]
   const previa = compras.length ? prepararLancamentos(compras, frotaPrevia, ids(frotaPrevia)) : [], entram = previa.filter(l => l.viatura_id != null)

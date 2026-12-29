@@ -8,7 +8,8 @@ export default function Relatorio() {
   const [mes, setMes] = useState(ini.toISOString().slice(0, 7))
   const [d, setD] = useState<{ vs: Viatura[]; al: Alerta[]; chk: { viatura_id: number; checklist_respostas: { ok: boolean }[] }[]; os: { custo: number }[]; ab: { valor: number; litros: number }[] }>({ vs: [], al: [], chk: [], os: [], ab: [] })
   useEffect(() => {
-    const a = mes + '-01', b = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 1).toISOString().slice(0, 10)
+    const ini = (n: number) => new Date(+mes.slice(0, 4), +mes.slice(5, 7) - 1 + n, 1).toISOString() // meia-noite daqui, não a do servidor
+    const a = ini(0), b = ini(1)
     Promise.all([
       supabase.from('viaturas').select('*').order('prefixo'), supabase.from('v_alertas').select('*').order('nivel', { ascending: false }),
       supabase.from('checklists').select('viatura_id, checklist_respostas(ok)').gte('feito_em', a).lt('feito_em', b),
